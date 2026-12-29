@@ -2,7 +2,9 @@
 
 Écrivez chaque diapo et son support dans le même fichier Markdown. Relisez le cours en direct avec vos notes, projetez les diapos sur un deuxième écran et distribuez un fichier HTML autonome. Le lecteur propose aussi des exports PDF et PowerPoint.
 
-**Essayer sans installation** — [Téléchargez l’exemple de photographie](https://github.com/mikaeldusenne/atelier-cours/releases/download/v0.4.0/exemple-photo.html) et ouvrez-le dans votre navigateur. Passez du français à l’arabe, affichez le support ou choisissez **Projeter**.
+**[Ouvrir la démo en ligne](https://mikaeldusenne.github.io/atelier-cours/)** · [Télécharger le HTML pour une lecture hors ligne](https://github.com/mikaeldusenne/atelier-cours/releases/download/v0.4.0/exemple-photo.html)
+
+Comparez la démo avec ses sources Markdown en [français](src/atelier_cours/exemple/fr.md) et en [arabe](src/atelier_cours/exemple/ar.md). Dans le lecteur, changez de langue, affichez le support ou choisissez **Projeter**.
 
 ## 1. Installer et ouvrir un premier cours
 
@@ -24,7 +26,7 @@ Pour modifier l’exemple bilingue avec ses notes fictives, lancez `atelier-cour
 
 ## 2. Modifier les diapos et le support
 
-Dans le nouveau dossier `atlas`, remplacez le modèle de `fr.md` par ce cours et enregistrez.
+Dans chaque fichier Markdown, `### Titre {#id}` ouvre une diapo et une ligne `---` sépare le contenu projeté du support. Dans le dossier `atlas`, remplacez le modèle de `fr.md` par ce cours et enregistrez.
 
 ```md
 # Lire une carte
