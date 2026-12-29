@@ -88,6 +88,7 @@ def arguments():
     live = command("serve", "Démarrer une revue privée avec suivi des fichiers.")
     live.add_argument("--port", type=int, default=0, help="port HTTP (libre par défaut)")
     live.add_argument("--lan", metavar="IP/PRÉFIXE", help="sur un réseau de confiance, écouter sur cette IPv4 privée")
+    live.add_argument("--edit", action="store_true", help="autoriser la modification du Markdown depuis la revue privée")
     return parser.parse_args()
 
 
@@ -104,7 +105,7 @@ def main():
         elif not (root / "cours.toml").is_file():
             raise ValueError(f"{root} · cours.toml absent")
         elif args.action == "serve":
-            serve(root, args.lan, args.port)
+            serve(root, args.lan, args.port, editable=args.edit)
         elif args.action == "check":
             editions = load(root, private=True)
             count = len(editions[0].slides)

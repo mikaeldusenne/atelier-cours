@@ -18,6 +18,8 @@ atelier-cours check
 atelier-cours export
 ```
 
+Si vous utilisez l’éditeur de la [version de développement](README.md#travailler-sur-loutil), remplacez la commande `pip download` par `python -m pip wheel --no-deps ./atelier-cours -w atlas/outils` depuis le dossier de travail. Le pipeline exporte toujours le lecteur en lecture seule.
+
 Conservez une seule roue `outils/atelier_cours-*.whl`. Le runner installe l’outil depuis ce fichier et ses dépendances depuis son index Python. Il n’a pas besoin d’accéder au dépôt de l’outil.
 
 ## 2. Vérifier ce qui va partir

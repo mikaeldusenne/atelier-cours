@@ -9,7 +9,7 @@ from itertools import accumulate
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from jinja2 import Environment, StrictUndefined
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markdown_it import MarkdownIt
 
 WEB = Path(__file__).with_name("web")
@@ -115,8 +115,8 @@ def render_part(parser, tokens, root, filename, code, ids):
     return parser.renderer.render(parts, parser.options, {})
 
 
-def sections(parser, root, name, tags):
-    tokens = parser.parse(read(root, name))
+def sections(parser, text, name, tags):
+    tokens = parser.parse(text)
     starts = [i for i, t in enumerate(tokens)
               if t.level == 0 and t.type == "heading_open" and t.tag in tags]
     if not starts or starts[0]:
@@ -138,10 +138,14 @@ def split_slide(tokens, where):
     return tokens[:index], tokens[index + 1:]
 
 
-def markdown(root, code, private):
-    parser = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
+def markdown_parser():
+    return MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
+
+
+def markdown(root, code, private, text=None):
+    parser = markdown_parser()
     name = f"{code}.md"
-    source = sections(parser, root, name, ("h1", "h2", "h3"))
+    source = sections(parser, read(root, name) if text is None else text, name, ("h1", "h2", "h3"))
     tag, title, line, intro = next(source)
     if tag != "h1" or intro:
         raise ValueError(f"{name}:{line} · écrire « # Titre » puis un chapitre ou une diapo")
@@ -175,7 +179,7 @@ def markdown(root, code, private):
     notes = {}
     note_file = f"notes/{name}"
     if private and (root / note_file).exists():
-        for _, key, row, content in sections(parser, root, note_file, ("h2",)):
+        for _, key, row, content in sections(parser, read(root, note_file), note_file, ("h2",)):
             if key not in entries or key in notes or not content:
                 raise ValueError(f"{note_file}:{row} · vérifier la note « {key} » "
                                  "(identifiant inconnu, répété ou bloc vide)")
@@ -235,14 +239,15 @@ def load(root, *, private=False):
     return editions
 
 
-def page(editions, *, revision="", projection="", sharing=False, screen=False):
+def page(editions, *, revision="", projection="", sharing=False, screen=False, editable=False):
     def asset(name):
         return (WEB / name).read_text(encoding="utf8")
 
-    template = Environment(autoescape=True, undefined=StrictUndefined,
-                           trim_blocks=True, lstrip_blocks=True).from_string(asset("lecteur.html"))
+    template = Environment(loader=FileSystemLoader(WEB), autoescape=True, undefined=StrictUndefined,
+                           trim_blocks=True, lstrip_blocks=True).get_template("lecteur.html")
     # Distinguer les cours dans un onglet sans stocker d’adresse de revue.
     first = editions[0]
     key = sha256(f"{first.title}\n{first.slides[0].id}".encode()).hexdigest()[:20]
     return template.render(editions=editions, first=first, key=key, revision=revision,
-                           projection=projection, sharing=sharing, screen=screen, asset=asset).encode("utf8")
+                           projection=projection, sharing=sharing, screen=screen, asset=asset,
+                           editable=editable and bool(projection) and not screen).encode("utf8")

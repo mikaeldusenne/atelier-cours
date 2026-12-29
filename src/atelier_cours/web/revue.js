@@ -1,5 +1,6 @@
 (() => {
-  const panel = () => lecteur.state().root.querySelector(".review");
+  const editor = () => document.querySelector(".editor[open]");
+  const panel = () => (editor() || lecteur.state().root).querySelector(".review");
   const revision = () => document.getElementById("pages").dataset.revision;
   let latest = null;
 
@@ -38,20 +39,31 @@
 
   function pointer() {
     const {root, mode, id, stage} = lecteur.state();
-    const position = {langue: root.lang, volet: mode, id};
+    const dialog = editor();
+    const position = dialog
+      ? {langue: dialog.lang, volet: "edition", id: dialog.dataset.key, brouillon: dialog.dataset.dirty === "true"}
+      : {langue: root.lang, volet: mode, id};
+    const selected = (zone, value, key = position.id) => {
+      const text = [...value.trim()];
+      return text.length ? {...position, id: key,
+        selection: {zone, texte: text.slice(0, 2000).join(""), tronquee: text.length > 2000}} : position;
+    };
+    const source = dialog?.querySelector("textarea");
     const selection = document.getSelection();
-    if (selection?.rangeCount !== 1 || selection.isCollapsed) return position;
+    const pane = dialog?.querySelector(".preview") || stage;
+    if (selection?.rangeCount !== 1 || selection.isCollapsed || !pane.contains(selection.anchorNode)) {
+      return source && source === document.activeElement
+        ? selected("markdown", source.value.slice(source.selectionStart, source.selectionEnd))
+        : position;
+    }
     const range = selection.getRangeAt(0);
     const zone = node => (node?.nodeType === 1 ? node : node?.parentElement)?.closest("[data-zone]");
     const start = zone(range.startContainer);
-    if (!start || !stage.contains(start) || start !== zone(range.endContainer)) return position;
+    if (!start || start !== zone(range.endContainer)) return position;
     const rect = range.getBoundingClientRect();
-    const viewport = stage.getBoundingClientRect();
+    const viewport = pane.getBoundingClientRect();
     if (rect.bottom <= viewport.top || rect.top >= viewport.bottom) return position;
-    const text = [...range.toString().trim()];
-    if (!text.length) return position;
-    return {...position, id: start.closest("[data-key]").dataset.key,
-      selection: {zone: start.dataset.zone, texte: text.slice(0, 2000).join(""), tronquee: text.length > 2000}};
+    return selected(start.dataset.zone, range.toString(), start.closest("[data-key]").dataset.key);
   }
 
   function post(payload) {
@@ -74,6 +86,9 @@
         owner = "";
         enabled = false;
         message = action === "arreter" ? "" : "lost";
+      } else if (response.status === 409) {
+        // Le prochain rendu renverra la position avec la nouvelle version.
+        message = "";
       } else if (response.ok) {
         owner = (await response.json()).session || "";
         message = !owner ? "" : data.selection ? "selection" : "position";
@@ -105,6 +120,9 @@
     send();
   });
   document.addEventListener("selectionchange", schedule);
+  document.addEventListener("pointerup", schedule);
+  document.addEventListener("select", schedule);
+  document.addEventListener("edition", () => { status(); display(); schedule(); });
   document.addEventListener("position", ({detail}) => {
     if (enabled && detail.navigation) {
       document.getSelection()?.removeAllRanges();

@@ -60,6 +60,12 @@ Laisser le groupe essayer avant de montrer la boussole.
 
 L’onglet affiche les corrections. **Présenter** ou **Alt + P** agrandit la diapo sur place. **Échap** ramène au volet précédent. **?** indique les raccourcis. Pour montrer un passage à Codex, suivez le [guide de revue](GUIDE.md#montrer-un-passage-à-un-assistant-local).
 
+### Écrire à côté de la diapo
+
+Avec la [version de développement](#travailler-sur-loutil), lancez `atelier-cours serve atlas --edit` depuis le dossier de travail. Ouvrez une diapo et cliquez sur **Modifier le Markdown**. La diapo et son support se mettent à jour pendant la saisie. **Enregistrer** écrit la correction dans le fichier de la langue active.
+
+La version 0.4.0 et la démo en ligne restent en lecture seule. Consultez le [guide de l’éditeur](GUIDE.md#modifier-le-markdown-dans-la-revue) pour travailler à deux sur le même fichier.
+
 ## 3. Projeter et exporter
 
 1. Cliquez sur **Projeter**. Déplacez la nouvelle fenêtre sur le deuxième écran et double-cliquez sur la diapo pour passer en plein écran.
