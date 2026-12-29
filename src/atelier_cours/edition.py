@@ -13,11 +13,11 @@ from .cours import HEADING, markdown, markdown_parser, sections
 def boundaries(text, name):
     # Les titres dans un bloc de code ne délimitent pas une diapo.
     starts = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text))]
-    headings = [(title, starts[line - 1]) for _, title, line, _ in
+    headings = [(tag, title, starts[line - 1]) for tag, title, line, _ in
                 sections(markdown_parser(), text, name, ("h1", "h2", "h3"))]
     return {match[2]: (start, end)
-            for (title, start), (_, end) in zip(headings, headings[1:] + [("", len(text))])
-            if (match := HEADING.fullmatch(title))}
+            for (tag, title, start), (_, _, end) in zip(headings, headings[1:] + [("", "", len(text))])
+            if tag == "h3" and (match := HEADING.fullmatch(title))}
 
 
 def block(text, name, key):
