@@ -1,0 +1,74 @@
+# Dépôt de l’outil. Aucun déploiement, même sur la branche principale.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+
+stages: [controle, paquet, lecture]
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_CACHE_DIR: "1"
+
+default:
+  interruptible: true
+
+.python:
+  image: python:3.14-slim
+  rules:
+    - when: on_success
+  before_script:
+    - python3 -m venv .venv
+    - . .venv/bin/activate
+
+sources:
+  extends: .python
+  stage: controle
+  image: python:3.11-slim
+  script:
+    - python -m compileall -q src/atelier_cours
+    - python -m pip install .
+    - python -m pip check
+    - atelier-cours check src/atelier_cours/exemple
+
+lecteur:
+  stage: controle
+  image: node:22-slim
+  rules:
+    - when: on_success
+  script:
+    - for fichier in src/atelier_cours/web/*.js src/atelier_cours/web/slide-tools/*.js; do node --check "$fichier" || exit 1; done
+
+roue:
+  extends: .python
+  stage: paquet
+  script:
+    - python -m pip wheel --no-deps . --wheel-dir dist
+  artifacts:
+    access: developer
+    expire_in: 14 days
+    paths:
+      - dist/atelier_cours-*.whl
+
+exemple:
+  extends: .python
+  stage: lecture
+  needs:
+    - job: roue
+      artifacts: true
+  script:
+    - python -m pip install dist/atelier_cours-*.whl
+    - python -m pip check
+    - atelier-cours --version
+    - atelier-cours init photo
+    - atelier-cours check photo
+    - atelier-cours export photo -o diffusion/index.html
+    - atelier-cours init nouveau --langue fr --langue en --langue ar --gitlab
+    - atelier-cours check nouveau
+  artifacts:
+    access: developer
+    expire_in: 14 days
+    paths:
+      - diffusion/index.html

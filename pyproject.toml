@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atelier-cours"
+version = "0.4.0"
+description = "Diaporama, support de cours et revue privée à partir de Markdown."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["markdown-it-py>=3,<5", "Jinja2>=3.1,<4"]
+
+[project.scripts]
+atelier-cours = "atelier_cours.cli:main"
+
+[project.urls]
+Repository = "https://github.com/mikaeldusenne/atelier-cours"
+Documentation = "https://github.com/mikaeldusenne/atelier-cours/blob/main/GUIDE.md"
+
+[tool.setuptools.package-data]
+atelier_cours = [
+    "web/*.css", "web/*.html", "web/*.js", "web/*.toml",
+    "web/slide-tools/*.js", "web/slide-tools/LICENSES.txt",
+    "modeles/*.md", "modeles/gitignore", "modeles/gitlab-ci.yml",
+    "exemple/cours.toml", "exemple/LIRE.md", "exemple/fr.md", "exemple/ar.md",
+    "exemple/notes/fr.md", "exemple/notes/ar.md",
+]

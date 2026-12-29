@@ -1,0 +1,62 @@
+# Dépôt d’un cours. Seul le fichier HTML exporté est diffusé.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH || $CI_COMMIT_TAG'
+
+stages: [lecture, diffusion]
+
+default:
+  image: python:3.14-slim
+
+export:
+  stage: lecture
+  interruptible: true
+  rules:
+    - when: on_success
+  script:
+    - |
+      if [ -e notes ] || [ -L notes ]; then
+        echo "Publication bloquée. Des notes privées figurent dans le dépôt." >&2
+        exit 1
+      fi
+      set -- outils/atelier_cours-*.whl
+      if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+        echo "Conserver exactement une roue atelier_cours-*.whl dans outils/." >&2
+        exit 1
+      fi
+    - python3 -m venv .venv
+    - . .venv/bin/activate
+    - python -m pip install --disable-pip-version-check --no-cache-dir outils/atelier_cours-*.whl
+    - python -m pip check
+    - atelier-cours check
+    - mkdir diffusion
+    - atelier-cours export -o diffusion/index.html
+  artifacts:
+    access: developer
+    expire_in: 14 days
+    paths:
+      - diffusion/index.html
+
+# Facultatif. Vérifier les droits de Pages avant d’activer ATELIER_PAGES.
+publier:
+  stage: diffusion
+  needs:
+    - job: export
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ATELIER_PAGES == "oui"'
+      when: manual
+      allow_failure: true
+  manual_confirmation: "Les droits de GitLab Pages sont-ils vérifiés pour ce cours et son public ?"
+  script:
+    - mkdir public
+    - cp diffusion/index.html public/index.html
+  pages:
+    publish: public
+  artifacts:
+    access: developer
+    paths:
+      - public/index.html

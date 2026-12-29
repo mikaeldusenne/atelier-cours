@@ -1,0 +1,21 @@
+# Environnements Python et fichiers locaux
+.venv/
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+
+# Construction et distribution
+build/
+dist/
+*.egg-info/
+
+# Caches des outils
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# Exports créés dans le dossier du dépôt
+/lecture.html

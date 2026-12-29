@@ -1,0 +1,7 @@
+# La première langue s'ouvre par défaut.
+[langues.fr]
+nom = "Français"
+
+[langues.ar]
+nom = "العربية"
+sens = "rtl"

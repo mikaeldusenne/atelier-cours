@@ -1,0 +1,11 @@
+# Fichiers réservés à l’enseignant et à la session locale
+/notes/
+/.env
+/.env.*
+/.venv/
+__pycache__/
+
+# Le lecteur est reconstruit à partir des sources.
+/lecture.html
+/diffusion/
+/public/
