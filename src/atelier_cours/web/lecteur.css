@@ -88,7 +88,7 @@ kbd { display: inline-block; direction: ltr; background: var(--paper); padding-i
 .pair { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 1.15rem }
 .pair + .pair { margin-top: 1.3rem }
 .enhanced .pair { margin-top: 0 }
-.enhanced [data-mode="support"] .pair + .pair { margin-top: 1.3rem }
+.enhanced :is([data-mode="support"], [data-mode="lecture"]) .pair + .pair { margin-top: 1.3rem }
 .pair > section {
   display: flex;
   flex-direction: column;
@@ -103,6 +103,8 @@ kbd { display: inline-block; direction: ltr; background: var(--paper); padding-i
 }
 .handout { background: white; border: 1px solid var(--line); font-size: clamp(1rem, 1.28vw, 1.16rem); line-height: 1.68 }
 .slide a, .slide strong, .slide .eyebrow, .slide li::marker { color: var(--gold) }
+.slide a[rel~="next"]::after { content: "\a0→" / "" }
+.slide a[rel~="next"]:dir(rtl)::after { content: "\a0←" / "" }
 .eyebrow {
   color: var(--accent);
   font-size: .76rem; font-weight: 700;
@@ -120,18 +122,59 @@ kbd { display: inline-block; direction: ltr; background: var(--paper); padding-i
 .body li + li { margin-top: .55em }
 .body img { max-width: 100%; max-height: 52vh; object-fit: contain; border-radius: .45rem }
 .body table, .body pre { display: block; overflow: auto; border-collapse: collapse }
-.body th, .body td { text-align: start; border: 1px solid; padding: .3em .6em }
-.body blockquote { margin-inline: 0; padding-inline-start: 1em; border-inline-start: .22em solid currentColor }
-.body code { padding: .15em .3em; background: #779b9926; border-radius: .25em; font-size: .9em }
-.body pre { padding: 1em; background: #779b9926; direction: ltr; text-align: left }
+.body th, .body td { text-align: start; vertical-align: top; border: 1px solid #769e9966; padding: .3em .6em }
+.body th { background: #779b9926 }
+.body blockquote, .body details { margin: .8em 0; padding: .55em .85em; background: #779b9926; border-radius: .55em }
+.body :is(details, blockquote) > :last-child { margin-bottom: 0 }
+summary { font-weight: 600; cursor: pointer }
+.slide summary { color: var(--gold) }
+.body code { unicode-bidi: isolate; direction: ltr; padding: .15em .3em; background: #779b9926; border-radius: .25em; font-size: .9em }
+.lead h2 { font-size: 2em }
+.closing { text-align: center }
+.body :is(.box, .warn, .emphasis, .flow) {
+  margin-block: 1rem; padding: .6rem 1rem; border: 1px solid #769e9966; border-radius: .4em; background: #779b9926;
+}
+.body .warn { background: #e4a83426 }
+.body .flow { container-type: inline-size }
+.body .flow p {
+  display: flex; align-items: center; justify-content: center; gap: .55em;
+  margin: 0; text-align: center; direction: ltr;
+}
+.flow em {
+  position: relative; flex: 1; font-style: normal; font-size: .8em; line-height: 1.15;
+  padding-bottom: .35em; border-bottom: .12em solid;
+}
+.flow em:last-of-type { flex: 2 }
+.flow em::after { content: ""; position: absolute; right: 0; bottom: -.37em; border-block: .32em solid transparent; border-left: .55em solid }
+@container (max-width: 34em) {
+  .body .flow p { flex-direction: column }
+  .flow em { border: 0; padding: 0 }
+  .flow em::after { content: " ↓"; position: static; border: 0 }
+}
+@media (min-width: 761px) {
+  .references ul { columns: 2; column-gap: 2em }
+  .references li { break-inside: avoid }
+}
+.recap h2 { text-align: center }
+.recap h2 > em:first-child { display: block; color: var(--gold); font: 700 .52em/1.35 system-ui, sans-serif; margin-bottom: .65em }
+.recap h2 + ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13em, 100%), 1fr)); gap: .65em; padding: 0; list-style: none }
+.recap h2 + ul > li { background: #ffffff10; border: 1px solid #ffffff36; padding: .6em .8em; margin: 0; border-radius: .55em }
+.body pre { padding: 1em; background: #779b9926; direction: ltr; text-align: left; white-space: pre-wrap }
 .body pre code { background: transparent; padding: 0 }
 .pair nav { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #88a6a659 }
 .handout .body { flex: 1 }
+[data-mode="duo"] .pair { align-items: start }
+[data-mode="duo"] .slide { font-size: clamp(1.05rem, 1.28vw, 1.32rem) }
+[data-mode="duo"] .pair > section { padding: clamp(1.2rem, 2vw, 2.25rem) }
+[data-mode="duo"] .slide h2 { font-size: 1.72em }
+[data-mode="duo"] .slide .body { margin-block: 0 auto }
+[data-mode="duo"] .eyebrow { margin-bottom: 1rem }
 .enhanced [data-mode]:not([data-mode="plan"]) .outline,
 [data-mode="plan"] .pair,
-.enhanced [data-mode]:not([data-mode="support"]) .pair:not(.active),
+.enhanced [data-mode]:not([data-mode="support"], [data-mode="lecture"]) .pair:not(.active),
 [data-mode="support"] .pair .slide,
 [data-mode="diapo"] .pair .handout,
+[data-mode="lecture"] .pair .handout,
 [data-mode="presentation"] .pair .handout,
 [data-mode="presentation"] .pair nav,
 [data-mode="presentation"] .tabs { display: none }
@@ -146,12 +189,16 @@ kbd { display: inline-block; direction: ltr; background: var(--paper); padding-i
   touch-action: pan-y pinch-zoom;
   border-radius: 0;
   min-height: 0;
-  padding: clamp(.85rem, 4vh, 3rem) clamp(1rem, 6vw, 8rem);
-  font-size: var(--presentation-size, 1rem);
+  padding: clamp(.85rem, 3vh, 3rem) clamp(1rem, 5vw, 8rem);
+  font-size: var(--presentation-size, clamp(1rem, min(5.55vw, 12.5dvh), 4.5rem));
+  line-height: 1.38;
 }
+[data-mode="presentation"] .eyebrow { margin-bottom: .85rem }
+[data-mode="presentation"] .slide .body :is(p, ol, ul, details, table, blockquote, pre) { margin-block: .6em }
+[data-mode="presentation"] .slide .body :last-child { margin-bottom: 0 }
 [data-mode="presentation"] .slide h2 { font-size: 1.65em; margin-bottom: .45em }
 [data-mode="presentation"] .slide img { max-height: min(42vh, 12em) }
-[data-mode="presentation"] .slide li + li { margin-top: .35em }
+[data-mode="presentation"] .slide:not(.recap) li + li { margin-top: .35em }
 [data-mode="presentation"] .identity { min-height: 0; padding-block: .4rem }
 [data-mode="presentation"] h1 { font-size: 1.15rem }
 .audience { background: #123d3a }
@@ -160,6 +207,7 @@ kbd { display: inline-block; direction: ltr; background: var(--paper); padding-i
 .presenting [data-mode="duo"] .slide { min-height: min(39vh, 23rem); padding: clamp(1.35rem, 2.4vw, 2.2rem) }
 .presenting [data-mode="duo"] .slide nav { display: none }
 @media (min-width: 801px) {
+  [data-mode="duo"] .stage { padding-block: clamp(1rem, 2.4vh, 1.9rem) }
   .presenting [data-mode="duo"] .pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
@@ -212,6 +260,10 @@ progress::-moz-progress-bar { background: var(--accent) }
   .actions select { max-width: 5.5rem }
   .tabs { gap: .5rem; justify-content: space-between; font-size: .8rem }
   .eyebrow { margin-bottom: .95rem }
+  .body table { font-size: .88em }
+  .body th, .body td { min-width: 5em; padding-inline: .32em }
+  .body table code { padding-inline: .08em }
+  .body pre { padding: .65em }
 }
 @media print {
   @page { size: A4; margin: 15mm }
@@ -224,7 +276,8 @@ progress::-moz-progress-bar { background: var(--accent) }
   .pair > section { display: block !important; color: black; background: white; padding: 1.2rem 0 !important; border: none; font-size: 1rem !important; min-height: 0 !important }
   .pair .handout { border-top: 1px solid #888; border-radius: 0 }
   .handout h2 { display: none }
-  .pair a, .pair strong, .pair .eyebrow, .pair li::marker { color: black }
+  .pair a, .pair strong, .pair .eyebrow, .pair li::marker, .recap h2 > em:first-child, .slide summary { color: black }
+  details::details-content { content-visibility: visible }
   .body table, .body pre { white-space: pre-wrap; overflow: visible; break-inside: avoid }
   .body img { max-height: 30vh }
 }

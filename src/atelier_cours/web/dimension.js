@@ -5,13 +5,15 @@ function fitCard(stage, card) {
   const size = px => card.style.setProperty("--presentation-size", px + "px");
   const fits = () => stage.scrollHeight <= stage.clientHeight && blocks.every(el => el.scrollWidth <= el.clientWidth);
   // Garder les diapos très longues lisibles et défilables.
-  let min = 16;
-  let max = Math.max(min, Math.floor(Math.min(72, stage.clientWidth / 18, stage.clientHeight / 8)));
-  while (min < max) {
-    const middle = Math.ceil((min + max) / 2);
+  let min = document.body.classList.contains("audience") ? 1 : 16;
+  card.style.removeProperty("--presentation-size");
+  let max = parseFloat(getComputedStyle(card).fontSize);
+  if (fits()) return;
+  while (max - min > .5) {
+    const middle = (min + max) / 2;
     size(middle);
     if (fits()) min = middle;
-    else max = middle - 1;
+    else max = middle;
   }
   size(min);
 }

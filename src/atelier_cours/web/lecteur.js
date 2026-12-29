@@ -3,14 +3,29 @@ const lecteur = (() => {
   const fragment = (lang, mode, id) => "#" + [lang, mode, id].join("/");
   const modes = ["duo", "diapo", "support", "plan", "presentation"];
   const number = () => current.root.querySelector("input");
+  const showNumber = () => { number().value = Number(number().min) + current.index; };
   const resize = new ResizeObserver(fitSlide);
+  const continuous = mode => mode === "support" || mode === "lecture";
+  const chapters = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      const links = target.querySelector(".chapter-links");
+      target.classList.toggle("condensed", links.scrollWidth > target.clientWidth);
+    }
+  });
+  document.addEventListener("toggle", ({target}) => {
+    if (target.closest(".pair.active .slide details")) fitSlide();
+  }, true);
   let current;
   let previousMode = "duo";
   let automaticScroll;
 
   function offset() {
     const {mode, stage, slides, slide} = current;
-    return mode === "support"
+    if (mode === "duo") return {
+      top: stage.scrollTop, slide: slide.querySelector(".slide").scrollTop,
+      handout: slide.querySelector(".handout").scrollTop
+    };
+    return continuous(mode)
       ? stage.scrollTop + slides[0].getBoundingClientRect().top - slide.getBoundingClientRect().top
       : stage.scrollTop;
   }
@@ -56,18 +71,38 @@ const lecteur = (() => {
       else link.removeAttribute("aria-current");
     }
     root.querySelector(".current-title").textContent = slide.querySelector("h2").textContent;
+    const contents = root.querySelector(".contents");
+    if (contents) {
+      contents.value = id;
+      const chapter = slides.slice(0, index + 1).findLast(s => s.hasAttribute("data-start"));
+      if (chapter) root.querySelector(".chapter-select").value = chapter.dataset.key;
+      for (const link of root.querySelectorAll("[data-chapter]")) {
+        link.href = fragment(root.lang, mode === "plan" ? "duo" : mode, link.dataset.chapter);
+        if (link.dataset.chapter === chapter?.dataset.key) link.setAttribute("aria-current", "step");
+        else link.removeAttribute("aria-current");
+      }
+      for (const link of root.querySelectorAll("[data-lang]")) link.href = fragment(link.dataset.lang, mode, id);
+      root.querySelector(".paired").setAttribute("aria-pressed", String(mode === "duo"));
+    }
     root.querySelector("progress").value = index + 1;
     root.querySelector('[data-step="-1"]').disabled = index === 0;
     root.querySelector('[data-step="1"]').disabled = index === slides.length - 1;
-    number().value = index + 1;
+    showNumber();
     document.dispatchEvent(new CustomEvent("position", {detail: {navigation}}));
   }
 
   function draw(restore = null) {
-    const [lang, view, key, extra] = location.hash.slice(1).split("/");
     const all = editions();
+    const hash = location.hash.slice(1);
+    const aliases = JSON.parse(document.getElementById("pages").dataset.aliases || "{}");
+    const preferred = new URLSearchParams(location.search).get("ui");
+    const fallbackLang = current?.root.lang || all.find(el => el.lang === preferred)?.lang || all[0].lang;
+    const alias = new URLSearchParams("id=" + hash).get("id");
+    const [lang, view, key, extra] = Object.hasOwn(aliases, alias)
+      ? [fallbackLang, "duo", aliases[alias]] : hash ? hash.split("/") : [fallbackLang];
     const root = all.find(el => el.lang === lang) || all[0];
-    const mode = modes.includes(view) ? view : "duo";
+    const reading = view === "lecture" && root.querySelector('[data-go="lecture"]');
+    const mode = modes.includes(view) || reading ? view : "duo";
     const slides = [...root.querySelectorAll(".pair")];
     const index = slides.findIndex(el => el.dataset.key === key);
     const stage = root.querySelector(".stage");
@@ -88,16 +123,23 @@ const lecteur = (() => {
     document.documentElement.dir = root.dir;
     document.title = root.querySelector("h1").textContent;
     root.dataset.mode = mode;
-    const select = root.querySelector("select");
+    const select = root.querySelector(".language");
     if (select) select.value = root.lang;
+    chapters.disconnect();
+    const nav = root.querySelector(".chapter-nav");
+    if (nav) chapters.observe(nav);
     position(index < 0 ? slides.indexOf(fallback) : index, true);
     history.replaceState(reader ? {reader} : null, "", fragment(root.lang, mode, id));
     presentationTools();
     stage.scrollTop = 0;
-    if (mode === "support") {
+    if (continuous(mode)) {
       const top = current.slide.getBoundingClientRect().top - slides[0].getBoundingClientRect().top;
       stage.scrollTop = top + (scroll ?? 0);
       automaticScroll = stage.scrollTop;
+    } else if (mode === "duo") {
+      stage.scrollTop = scroll?.top ?? 0;
+      current.slide.querySelector(".slide").scrollTop = scroll?.slide ?? 0;
+      current.slide.querySelector(".handout").scrollTop = scroll?.handout ?? 0;
     } else if (scroll !== null) {
       stage.scrollTop = scroll;
     } else if (mode === "plan") {
@@ -121,7 +163,7 @@ const lecteur = (() => {
     const {root, mode, slides} = current;
     if (Number.isInteger(index) && slides[index]) {
       go(fragment(root.lang, mode, slides[index].dataset.key));
-    } else number().value = current.index + 1;
+    } else showNumber();
   }
 
   function horizontal(right) {
@@ -154,20 +196,31 @@ const lecteur = (() => {
     const step = event.target.closest("[data-step]");
     const link = event.target.closest('a[href^="#"]');
     if (step) move(current.index + Number(step.dataset.step));
+    if (event.target.closest(".paired")) {
+      const {root, mode, id} = current;
+      go(fragment(root.lang, mode === "duo" ? "diapo" : "duo", id));
+    }
     if (event.target.closest(".present")) togglePresentation();
     if (event.target.closest(".help")) current.root.querySelector(".shortcuts").showModal();
     if (event.target.closest(".dismiss")) event.target.closest("dialog").close();
     if (link && !link.target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      go(link.hash);
+      const [lang, view, key] = link.hash.slice(1).split("/");
+      const keepMode = ["presentation", "lecture", "diapo"].includes(current.mode) && link.closest(".slide .body");
+      go(keepMode && ["duo", "diapo"].includes(view) ? fragment(lang, current.mode, key) : link.hash);
     }
   });
   document.addEventListener("change", ({target}) => {
-    if (target.matches("select")) go(fragment(target.value, current.mode, current.id));
-    if (target === number()) move(target.valueAsNumber - 1);
+    if (target.matches(".language")) go(fragment(target.value, current.mode, current.id));
+    if (target.matches(".contents, .chapter-select")) {
+      const {root, mode} = current;
+      go(fragment(root.lang, mode === "plan" ? "duo" : mode, target.value));
+      current.stage.focus({preventScroll: true});
+    }
+    if (target === number()) move(target.valueAsNumber - Number(target.min));
   });
   document.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.isComposing) return;
     const {root, mode, id, slides, index} = current;
     const key = event.key;
     const exports = root.querySelector(".exports[open]");
@@ -193,24 +246,27 @@ const lecteur = (() => {
     }
     if (event.shiftKey) return;
     if (event.target === number() && ["Enter", "Escape"].includes(key)) {
-      if (key === "Escape") number().value = index + 1;
+      if (key === "Escape") showNumber();
       number().blur();
       event.preventDefault();
       return;
     }
     if (event.altKey && (key.toLowerCase() === "p" || event.code === "KeyP")) {
       if (!event.repeat) togglePresentation();
-    } else if (event.altKey && (key.toLowerCase() === "l" || event.code === "KeyL")) {
+    } else if (event.altKey && editions().length > 1 && (key.toLowerCase() === "l" || event.code === "KeyL")) {
       const all = editions();
       const next = all[(all.indexOf(root) + 1) % all.length];
       go(fragment(next.lang, mode, id));
     } else if (!event.altKey && key === "Escape" && mode === "presentation") {
       togglePresentation();
     } else if (event.altKey || event.target.matches("input,select,textarea")) return;
+    else if (event.target.matches("pre, table") && event.target.scrollWidth > event.target.clientWidth) return;
     else if (key === "Escape" && mode === "plan") {
       go(fragment(root.lang, previousMode, id));
     } else if (key === "Home") move(0);
     else if (key === "End") move(slides.length - 1);
+    else if (!continuous(mode) && key === "PageUp") move(index - 1);
+    else if (!continuous(mode) && (key === "PageDown" || (key === " " && !event.target.closest("button, summary")))) move(index + 1);
     else if (["ArrowLeft", "ArrowRight"].includes(key)) horizontal(key === "ArrowRight");
     else if (key.toLowerCase() === "f" && document.fullscreenEnabled) {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -220,7 +276,7 @@ const lecteur = (() => {
   });
   document.addEventListener("scroll", ({target}) => {
     const {stage, slides, mode, root, index} = current;
-    if (target !== stage || mode !== "support" || document.activeElement === number()) return;
+    if (target !== stage || !continuous(mode) || document.activeElement === number()) return;
     const automatic = stage.scrollTop === automaticScroll;
     automaticScroll = null;
     if (automatic) return;

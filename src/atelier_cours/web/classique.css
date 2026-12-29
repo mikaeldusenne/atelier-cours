@@ -1,0 +1,230 @@
+/* Variante claire pour les ateliers avec support de référence. */
+:root {
+  --ink: #111827; --mute: #425769; --accent: #174ea6; --line: #cbd2dc; --paper: #f3f5f8;
+  --heading: "Segoe UI", system-ui, sans-serif;
+  color-scheme: light; font: 16px/1.6 var(--heading);
+}
+a { text-underline-offset: .18em; text-decoration-thickness: auto }
+a:hover { color: #0c347b }
+:focus-visible { outline-color: #2563eb }
+button, select, input, textarea { border-color: #aab4c2; border-radius: .35rem; padding: .35rem .6rem }
+button:hover:not(:disabled) { background: #edf2fa }
+header { padding: .35rem 1rem 0; font-size: .9rem }
+.identity { min-height: 0; justify-content: start; gap: .35rem .85rem; padding: 0; flex-wrap: wrap }
+.brand, .current-title {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.brand:focus { position: static; clip-path: none; width: auto; height: auto }
+.home { color: var(--accent); font-weight: 600; white-space: nowrap; text-decoration: underline }
+.languages { display: flex; padding: .15rem; gap: .15rem; border: 1px solid var(--line); background: var(--paper); border-radius: .55rem }
+.languages a { padding: .15rem .65rem; border-radius: .35rem; color: var(--accent); font-weight: 600 }
+.languages a[aria-current], .actions .present { color: #fff; background: var(--accent); border-color: var(--accent) }
+.languages a:hover:not([aria-current]) { background: #dde8fa }
+.actions { flex: 1; min-width: 0; font: inherit }
+.actions, .presentation-tools, .controls { gap: .35rem; flex-wrap: nowrap; white-space: nowrap }
+.actions > *, .actions button { flex: none; height: 2.15rem; padding-block: 0 }
+.actions .contents { flex: 1; min-width: 0; max-width: none; text-overflow: ellipsis; font: inherit }
+.controls { min-height: 0 }
+.controls .arrow { min-width: 2.25rem; font-size: 1.65rem; padding-inline: .5rem; line-height: 1 }
+.counter { gap: .22em; color: var(--ink); min-width: 4rem }
+.counter input { width: 3ch; padding: 0; border: none; text-align: end; font: inherit }
+.counter input:hover { background: var(--paper) }
+progress { display: none }
+footer { border-top: 0; padding-inline: 1rem }
+.actions .paired, .actions .project, .actions .present { display: inline-flex; gap: .35rem; align-items: center; border-radius: .35rem }
+.paired[aria-pressed=true], .actions .project[aria-pressed=true] { border-color: #318476; background: #e4f4ef; color: #00584e }
+.presentation-tools { background: transparent }
+.actions .project { border-color: #aab4c2; background: white; color: inherit }
+.project svg, .present span[aria-hidden] { color: inherit; margin: 0 }
+.actions .present { margin-inline-start: .45rem }
+.actions .present:hover { background: #0c347b }
+.actions .project:hover { background: #edf2fa }
+.export { background: #ecf2f6; border-color: transparent }
+[data-mode=presentation] .actions :is(.paired, .project, .export), .presenting :is(.paired, .present) { display: none }
+[data-mode=presentation] .present { color: var(--ink); background: white; border-color: #aab4c2 }
+[data-mode=presentation] .present:hover { background: #edf2fa }
+.tabs {
+  display: flex; gap: clamp(.7rem, 1.45vw, 1.6rem); margin-block-start: .35rem;
+  padding-inline: 1vw; border-top: 1px solid #e1e6ec; font-size: .85rem; font-weight: 400;
+}
+.chapter-nav { position: relative; flex: 1; min-width: 0; overflow: hidden }
+.chapter-links { display: flex; justify-content: space-between; gap: .9rem }
+.chapter-select { display: none; max-width: 100%; padding: .18rem .3rem; font: inherit; color: var(--accent) }
+.condensed .chapter-select { display: block }
+.condensed .chapter-links { position: absolute; visibility: hidden; width: 100% }
+.tabs a { padding: 0; border: none; line-height: 2rem }
+.tabs a[aria-current] { color: #0b5327; font-weight: 650; box-shadow: inset 0 -2px }
+.tabs a[data-go=plan] { margin-inline-start: auto }
+.tabs a:hover { color: var(--accent); text-decoration: underline }
+.tabs .help { padding: 0; border: 0; min-width: 1.75rem; font-weight: 600; color: var(--accent) }
+
+.stage { padding: 1.5rem 1rem; scroll-padding: 0 }
+.stage:focus { outline: none }
+.pair { gap: 1rem }
+[data-mode=duo] .pair { max-width: none; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) }
+.pair > section, .preview > section { min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: .65rem; padding: 0 clamp(1rem, 1.6vw, 2rem) 1rem }
+.slide, .handout { color: var(--ink); line-height: 1.45; background: #fff; overflow-wrap: anywhere }
+.slide { font-size: clamp(1rem, 1.25vw, 1.25rem) }
+.slide .body { margin-block: 0 }
+.handout { background: #fcfdff; font-size: 1rem }
+.handout .body { flex: none }
+.eyebrow {
+  flex: none; color: var(--mute); font-size: .85rem; line-height: inherit; font-weight: 400;
+  margin-bottom: 1rem; padding-block: .85rem; letter-spacing: normal; text-transform: none;
+  border-bottom: 1px solid #dfe5ec;
+}
+.eyebrow > span:first-child { color: #006757; font-weight: 650 }
+.eyebrow a { color: inherit }
+.num { font: inherit }
+.body h2 { font: bold 1.4em/1.3 var(--heading); color: #0b5327; text-wrap: wrap; margin-block: 0 .83em }
+.handout h2 { font-size: 1.15rem }
+.lead h4 { color: #0b5327; font: bold 1.25rem/1.3 var(--heading); margin-block: 1em }
+.body .box { background: #fffef9; border-color: #c8d0d5 }
+.body > :is(.box, .warn, .emphasis, .flow) { margin-block: 1rem }
+.body .warn { background: #fff6e5; border-color: #e8cfa4 }
+.body :is(.emphasis, .flow) { background: #eef8fc; border-color: #c5dce7 }
+.flow em { color: #22558a }
+.body .flow p { margin: 0 }
+[data-mode=duo] .emphasis { text-align: center; text-wrap: balance }
+.body :is(p, ul, ol, table, pre) { margin-block: .7rem }
+.body :is(ul, ol) { padding-inline-start: 40px }
+.body li { margin-block: .2rem }
+.body strong, .body li::marker { color: inherit }
+.body a, .body summary { color: var(--accent) }
+.body a:hover { color: #0c347b }
+.body table { max-width: 100%; font-size: .9em }
+.body :is(th, td) { padding: .38em .52em; min-width: 0; border: 1px solid var(--line); overflow-wrap: normal }
+.body th { background: #f0f4f8 }
+.body table :is(a, code) { overflow-wrap: anywhere }
+.body code, .body pre { font-family: ui-monospace, monospace; color: #17212b; background: #eef2f6; text-align: left }
+.body code { padding: .1em .3em; border-radius: .2rem; font-size: .88em }
+.body pre { max-width: 100%; padding: 1rem; border-radius: .4rem; line-height: 1.5 }
+.body pre code { background: none; padding: 0 }
+.syntax-key { color: #164fa3; font-weight: 600 }
+.syntax-string { color: #086344 }
+.syntax-number { color: #964100 }
+.syntax-boolean { color: #7336a1 }
+.syntax-null { color: #a32a56 }
+.body a code { color: inherit; text-decoration: underline }
+.body:dir(rtl) code { display: inline-block }
+.body:dir(rtl) pre code { display: block }
+.slide .body details { padding: 0; margin: 0; background: none }
+.handout .body details, .body blockquote { margin: 1rem 0; padding: .75rem 1rem; background: #f7f9fc; border: 1px solid var(--line); border-radius: .4rem }
+.cue { display: flex; align-items: center; gap: .35rem; margin-block: 1.15rem .4rem; font-size: .82rem; line-height: 1.35 }
+.cue::after { content: ""; flex: 1; border-top: 1px solid #dfe5ec }
+.cue a { background: #e4f4ef; border: 1px solid #318476; border-radius: .35rem; padding: .2rem .48rem; color: #00584e; text-decoration: none; font-weight: 650 }
+.cue a::before { content: "▸ " / "" }
+.cue a:dir(rtl)::before { content: "◂ " / "" }
+
+.recap h2 { color: #17394e; text-align: center }
+.recap h2 > em:first-child {
+  display: flex; justify-content: center; align-items: center; gap: .75em; margin-bottom: .28em;
+  color: #12675e; font: 650 .5em/1.3 var(--heading); letter-spacing: .09em; text-transform: uppercase;
+}
+.recap h2 > em:first-child::before, .recap h2 > em:first-child::after { content: ""; width: 3em; border-bottom: 1px solid #79ada6 }
+.recap h2 code { color: inherit; background: none; padding: 0; font-size: 1.05em }
+.recap h2 + ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: .75em; padding: 0; line-height: 1.28 }
+.recap h2 + ul > li { padding: .55em .8em; margin: 0; color: #18212b; background: #fffef9; border: 1px solid #c8d0d5; border-radius: .4em }
+.recap h2 + ul > li + li { background: #eef8fc; border-color: #c5dce7 }
+.recap h2 + ul > li > strong:first-child { color: #155978 }
+.recap h2 + ul > li > a:first-child { display: block; width: fit-content; margin-bottom: .22em; font-weight: bold }
+.recap h2 + ul code { background: none; padding: 0 }
+
+@media screen {
+  [data-mode=duo] .stage { max-width: 1800px; width: 100%; margin-inline: auto; padding: clamp(.55rem, 1.2vw, 1.4rem) }
+  [data-mode=duo] .pair { align-items: stretch }
+  [data-mode=duo] .pair nav { display: none }
+  :is([data-mode=duo], .preview) .compact :is(p, ul, ol, table) { margin-block: .5em }
+  :is([data-mode=duo], .preview) .compact :is(th, td) { padding: .3em .42em }
+  :is([data-mode=duo], .preview) table { container-type: inline-size }
+  :is([data-mode=duo], .preview) table code { display: inline-block; inline-size: max-content; max-inline-size: max(21ch, 32cqi) }
+  :is([data-mode=diapo], [data-mode=lecture]) .pair { max-width: 1128px }
+  :is([data-mode=diapo], [data-mode=lecture]) .slide { min-height: 32rem; font-size: 1.25rem; padding: 2.5rem 3rem }
+  [data-mode=diapo] .compact { font-size: 1.125rem }
+  :is([data-mode=diapo], [data-mode=lecture]) h2 { font-size: 1.8rem }
+  :is([data-mode=diapo], [data-mode=lecture]) .lead h2 { font-size: 2.5rem }
+  [data-mode=support] .handout { background: white }
+  [data-mode=support] .eyebrow a { display: none }
+  [data-mode=presentation] .stage, .audience { background: white; padding: 0 }
+  [data-mode=presentation] .pair { align-items: center }
+  [data-mode=presentation] .slide {
+    font-size: var(--presentation-size, clamp(1rem, min(2.2vw, 4vh), 4rem)); line-height: 1.35;
+    border: 0; border-radius: 0; padding: .85em 4vw;
+  }
+  [data-mode=presentation] .eyebrow, [data-mode=presentation] footer { display: none }
+  [data-mode=presentation] .slide h2 { font-size: 1.5em; margin-block-end: .5em }
+  [data-mode=presentation] .lead h2 { font-size: 2em }
+  [data-mode=presentation] .lead h4 { font-size: 1.2em }
+  [data-mode=presentation] .slide .flow p { margin: 0 }
+  [data-mode=presentation] .slide :is(p, ul, ol, table, pre) { margin-block: .5em }
+  [data-mode=presentation] .slide :is(th, td) { padding: .32em .6em }
+  [data-mode=presentation] table :is(a, code) { overflow-wrap: normal }
+  [data-mode=presentation] .slide pre { line-height: 1.25; padding: .5em .8em }
+}
+@media screen and (min-width: 761px) {
+  [data-mode=presentation] .slide :is(th, td) code { white-space: nowrap }
+  [data-mode=presentation] .slide pre { white-space: pre }
+}
+@media screen and (min-width: 941px) and (min-height: 500px) {
+  [data-mode=duo] .pair { height: 100%; grid-template-rows: minmax(0, 1fr) }
+  [data-mode=duo] .pair > section { overflow: auto; overscroll-behavior: contain; scroll-padding-block-start: 3.2rem }
+  [data-mode=duo] .handout .eyebrow { position: sticky; top: 0; z-index: 1; background: inherit }
+  [data-mode=duo] .pair:has(> details, > .personal:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto }
+  [data-mode=duo] .pair > :is(details, .personal) { max-height: 30vh; overflow: auto; margin: 0 }
+  .presenting [data-mode=duo] .pair { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) }
+  @container (28rem <= width <= 35rem) {
+    [data-mode=duo] .slide table :is(th, td) { padding-inline: .2em }
+    [data-mode=duo] .slide table :is(th, td) code { padding-inline: .1em; max-inline-size: 20ch }
+  }
+  @media (width < 1280px) {
+    [data-mode=duo] .handout:has(table) { padding-inline: .5rem }
+    .handout details:has(table) { padding-inline: .4rem }
+    .handout table :is(th, td) { padding-inline: .18em }
+    .handout table a { overflow-wrap: normal }
+    .handout table code { padding-inline: .1em; max-inline-size: max(15.5ch, 31cqi) }
+  }
+}
+@media (max-width: 1120px) {
+  .actions { flex-basis: 100% }
+  .identity { justify-content: space-between }
+}
+@media (max-width: 940px), (max-height: 499px) {
+  [data-mode=duo] .pair { grid-template-columns: minmax(0, 1fr); gap: .85rem }
+  .presenting [data-mode=duo] .handout { grid-column: auto; grid-row: auto; order: 1 }
+  [data-mode=duo] .pair > section { min-height: 0 }
+  :is([data-mode=diapo], [data-mode=lecture]) .slide { font-size: 1rem; padding: 1.2rem }
+  .tabs { gap: .85rem; padding-inline: 0 }
+}
+@media (max-width: 760px) {
+  header { padding-inline: .5rem }
+  .identity, .actions, .controls, .presentation-tools { gap: .3rem }
+  .actions { flex-wrap: wrap; justify-content: start }
+  .actions .contents { min-width: 6rem }
+  .actions button { padding-inline: .4rem }
+  .actions .present { margin-inline-start: 0 }
+  .actions .paired span, .actions .project span, [data-mode=presentation] .present span:first-child { display: none }
+  .actions .project svg { display: block }
+  .languages a { padding-inline: .35rem }
+  .tabs { font-size: .8rem }
+  [data-mode=presentation] .slide :is(th,td) code { overflow-wrap: anywhere }
+}
+@media (max-width: 539px) {
+  .actions .contents { flex: 1 0 calc(100% - 11.5rem); min-width: 0 }
+  .actions .export, [data-mode=presentation] .presentation-tools { margin-inline-start: auto }
+  .actions .project span { display: inline }
+  [data-mode=presentation] .identity { justify-content: space-between }
+  [data-mode=presentation] .actions .contents { flex-basis: 3.5rem }
+  .tabs a[data-go=diapo], .tabs a[data-go=duo] { display: none }
+  :is([data-mode=duo], .preview) table code { max-inline-size: max(9ch, 23cqi) }
+}
+@media (max-width: 370px) {
+  .actions .project span { display: none }
+  .actions button { padding-inline: .33rem }
+  .languages a { padding-inline: .25rem }
+}
+@media print {
+  header, .cue, .eyebrow a { display: none }
+  .pair .slide, .pair .handout { display: block; overflow: visible; height: auto }
+  .handout .eyebrow { margin-top: 1rem }
+}

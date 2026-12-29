@@ -24,6 +24,7 @@ TTL = 15 * 60
 LOCAL = hasattr(socketserver, "UnixStreamServer") and hasattr(os, "getuid")
 ZONES = {
     "diapo": ("diapo", "notes"),
+    "lecture": ("diapo", "notes"),
     "presentation": ("diapo",),
     "support": ("support", "notes"),
     "duo": ("diapo", "support", "notes"),
@@ -66,7 +67,7 @@ def render(previous, editions, **options):
 
 def slides_only(edition):
     # Une retouche du support ou des notes ne doit pas recharger la projection.
-    slides = tuple(replace(slide, support="", line=0, support_line=0) for slide in edition.slides)
+    slides = tuple(replace(slide, support="", support_heading="", line=0, support_line=0) for slide in edition.slides)
     return replace(edition, slides=slides, notes={})
 
 
@@ -90,7 +91,7 @@ def reference(editions, data):
     if zone == "notes":
         file = f"notes/{file}"
         line = edition.notes[slide.id]["line"]
-    return {"langue": edition.code, "diapo": index + 1, "id": slide.id, "volet": pane,
+    return {"langue": edition.code, "diapo": index + edition.first_number, "id": slide.id, "volet": pane,
             "source": file, "ligne": line, "selection": selection,
             **({"brouillon": data.get("brouillon") is True} if pane == "edition" else {})}
 

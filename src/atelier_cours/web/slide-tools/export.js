@@ -22,6 +22,8 @@
     h1, h2, h3, h4, h5, h6 { font-size: 1.17em; line-height: 1.16; color: #113d55; margin: .4em 0 }
     h1, h2 { font-size: 1.55em; margin: 0 0 .53em; text-wrap: balance }
     .recap h2 { text-align: center }
+    .closing { text-align: center }
+    .flow p { direction: ltr; text-align: center }
     .recap h2 em:first-child { display: block; color: #086d64; font-size: .58em; margin-bottom: .28em; font-style: normal }
     p, pre, ul, ol, table, blockquote, details { margin: .52em 0 }
     ul, ol { padding-inline-start: 1.35em }
@@ -59,14 +61,18 @@
     title.textContent = heading?.textContent || deck.title;
     const count = doc.createElement("bdi");
     count.dir = "ltr";
-    count.textContent = number + " / " + deck.slides.length;
+    const offset = (deck.firstNumber ?? 1) - 1;
+    count.textContent = (offset + number) + " / " + (offset + deck.slides.length);
     header.append(title, count);
     body.querySelectorAll(".slide-number, .eyebrow, nav, script, button, template").forEach(node => node.remove());
     const article = doc.createElement("article");
     article.className = slide.className;
     article.append(...body.childNodes);
     for (const details of article.querySelectorAll("details")) details.open = true;
-    for (const label of article.querySelectorAll(".request-flow span")) label.textContent = "→ " + label.textContent + " →";
+    for (const label of article.querySelectorAll(".request-flow span, .flow em")) {
+      label.prepend(" → ");
+      label.append(" → ");
+    }
     for (const link of article.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
       // about:blank inherits the opener's base URL. A relative href can
@@ -80,7 +86,7 @@
         else if (deck.print) {
           const label = doc.createElement("bdi");
           label.dir = "ltr";
-          label.textContent = " ↪ " + target;
+          label.textContent = " ↪ " + (offset + target);
           link.after(label);
         }
       } else if (deck.publicURL && href.startsWith("/")) {

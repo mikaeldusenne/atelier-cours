@@ -4,49 +4,124 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'{% if revision %}; connect-src 'self'{% endif %}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {% if hosted %}'self'{% else %}'unsafe-inline'{% endif %}; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'{% if revision %}; connect-src 'self'{% endif %}">
   <title>{{ first.title }}</title>
-  <style id="theme">{{ asset('lecteur.css') | safe }}</style>
+  {% set classic = first.theme == "classique" %}
+  <style id="theme">
+    {% if classic %}
+    @layer atelier { {{ asset('lecteur.css') | safe }} }
+    {{ asset('classique.css') | safe }}
+    {% else %}
+    {{ asset('lecteur.css') | safe }}
+    {% endif %}
+  </style>
   {% if projection %}<style>{{ asset('revue.css') | safe }}</style>{% endif %}
+  {% if classic and projection %}<style>{{ asset('preparation.css') | safe }}</style>{% endif %}
   {% if editable %}<style>{{ asset('editeur.css') | safe }}</style>{% endif %}
 </head>
 <body{% if screen %} class="audience"{% else %} data-course="{{ key }}"{% endif %}>
-<div id="pages"{% if revision %} data-revision="{{ revision }}"{% endif %}>
+<div id="pages"{% if revision %} data-revision="{{ revision }}"{% endif %}{% if first.aliases and not screen %} data-aliases='{{ first.aliases | tojson }}'{% endif %}>
 {% for ed in editions %}
 {% set ui = ed.ui %}
 {% set total = ed.slides | length %}
+{% set last = ed.first_number + total - 1 %}
 {% set start = ed.slides[0].id %}
+{% set project = ui.deux_ecrans if classic else ui.projeter %}
+{% macro review() %}
+    <div class="review" data-off="{{ ui.coupe }}" data-position="{{ ui.position }}" data-selection="{{ ui.selection }}" data-lost="{{ ui.perdu }}" data-erase="{{ ui.effacer }}">
+      <strong>{{ ui.prive }}</strong>
+      <span class="status" role="status"></span>
+      {% if editable %}
+      <button class="edit" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 20l5-1 12-12-4-4L5 15zM14 6l4 4"/>
+        </svg>
+        {{ ui.editer }}
+      </button>
+      {% endif %}
+      {% if sharing %}
+      <span class="sent" role="status"></span>
+      <button class="share" type="button" data-start="{{ ui.partager }}" data-stop="{{ ui.arreter }}" title="{{ ui.precision }}">{{ ui.partager }}</button>
+      {% endif %}
+    </div>
+{% endmacro %}
+{% macro controls() %}
+    <div class="controls">
+      <button type="button" class="arrow" data-step="-1" aria-label="{{ ui.precedente }}" title="{{ ui.precedente }}">{{ "‹" if classic else "←" }}</button>
+      <div class="counter">
+        <input aria-label="{{ ui.numero }}" type="number" min="{{ ed.first_number }}" max="{{ last }}" value="{{ ed.first_number }}" inputmode="numeric">
+        <span>/ {{ last }}</span>
+      </div>
+      <button type="button" class="arrow" data-step="1" aria-label="{{ ui.suivante }}" title="{{ ui.suivante }}">{{ "›" if classic else "→" }}</button>
+      <progress value="1" max="{{ total }}" aria-label="{{ ui.diapo }}"></progress>
+      <span class="current-title" aria-live="polite"></span>
+    </div>
+{% endmacro %}
 <section class="edition" lang="{{ ed.code }}" dir="{{ ed.direction }}"
          {% if screen %}data-mode="presentation" data-title="{{ ed.title }}" hidden{% else %}data-invalid="{{ ui.invalide }}"{% endif %}>
   {% if not screen %}
   <header>
     <div class="identity">
       <a class="brand" data-go="plan" href="#{{ ed.code }}/plan/{{ start }}" title="{{ ui.plan }}">
-        <span class="mark" aria-hidden="true"></span><h1>{{ ed.title }}</h1>
+        {% if classic %}
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+        </svg>
+        {% else %}<span class="mark" aria-hidden="true"></span>{% endif %}
+        <h1>{{ ed.title }}</h1>
       </a>
+      {% if ed.home %}
+      <a class="home" href="{{ ed.home.url }}" target="_blank" rel="noopener noreferrer">{{ ed.home.texte }} ↗</a>
+      {% endif %}
+      {% if classic and editions | length > 1 %}
+      <nav class="languages" aria-label="{{ ui.langue }}" dir="ltr" title="{{ ui.langue }} · Alt + L">
+        {% for lang in editions %}
+        <a data-lang="{{ lang.code }}" lang="{{ lang.code }}" dir="{{ lang.direction }}" hreflang="{{ lang.code }}"
+           aria-label="{{ lang.name }}" href="#{{ lang.code }}/duo/{{ start }}"{% if lang == ed %} aria-current="page"{% endif %}>{{ lang.code | upper if projection else lang.name }}</a>
+        {% endfor %}
+      </nav>
+      {% endif %}
       <div class="actions">
-        {% if editions | length > 1 %}
-        <select aria-label="{{ ui.langue }}" title="{{ ui.langue }} · Alt + L">
+        {% if classic %}
+        <select class="contents" aria-label="{{ ui.plan }}">
+          {% for slide in ed.slides %}
+          <option value="{{ slide.id }}">{{ ed.first_number + loop.index0 }}. {{ slide.title }}</option>
+          {% endfor %}
+        </select>
+        {{ controls() }}
+        <button class="paired" type="button" aria-label="{{ ui.retour }}" title="{{ ui.retour }}" aria-pressed="false" aria-controls="stage-{{ ed.code }}">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M13 4v16m2-11h5m-5 3h5m-5 3h3"/>
+          </svg>
+          <span>{{ ui.retour }}</span>
+        </button>
+        {% elif editions | length > 1 %}
+        <select class="language" aria-label="{{ ui.langue }}" title="{{ ui.langue }} · Alt + L">
           {% for lang in editions %}
           <option value="{{ lang.code }}" lang="{{ lang.code }}" dir="{{ lang.direction }}"{% if lang == ed %} selected{% endif %}>{{ lang.name }}</option>
           {% endfor %}
         </select>
         {% endif %}
+        {% if not classic %}
         <button class="help" type="button" aria-label="{{ ui.aide }}" aria-haspopup="dialog" title="{{ ui.aide }} (?)">?</button>
         <button class="export" type="button" aria-haspopup="dialog">{{ ui.exporter }} <span aria-hidden="true">▾</span></button>
+        {% endif %}
         <div class="presentation-tools">
           <button class="present" type="button" aria-controls="stage-{{ ed.code }}" aria-pressed="false"
                   aria-keyshortcuts="Alt+P" data-enter="{{ ui.presenter }}" data-return="{{ ui.retour }}">
             <span aria-hidden="true">▶</span> <span>{{ ui.presenter }}</span>
           </button>
-          <button type="button" class="project" data-url="{{ projection }}" title="{{ ui.onglet }}" aria-pressed="false"
-                  data-start="{{ ui.projeter }}" data-wait="{{ ui.connexion }}" data-stop="{{ ui.fin }}" data-hint="{{ ui.onglet }}">
+          <button type="button" class="project" aria-label="{{ project }}" data-url="{{ 'ecran.html' if hosted else projection }}" title="{{ ui.onglet }}" aria-pressed="false"
+                  data-start="{{ project }}" data-wait="{{ ui.connexion }}" data-stop="{{ ui.fin }}" data-hint="{{ ui.onglet }}">
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
               <rect x="1.5" y="2.5" width="17" height="12" rx="1.5"/><path d="M10 15v3m-4 0h8"/>
             </svg>
-            <span>{{ ui.projeter }}</span>
+            <span>{{ project }}</span>
           </button>
         </div>
+        {% if classic %}
+        <button class="export" type="button" aria-haspopup="dialog"><span aria-hidden="true">▸</span> {{ ui.exporter }}</button>
+        {% endif %}
       </div>
     </div>
     <dialog class="shortcuts" aria-label="{{ ui.aide }}">
@@ -77,11 +152,29 @@
       <p class="warning" role="alert" data-blocked="{{ ui.bloque }}" data-error="{{ ui.echec }}" hidden></p>
       <button type="button" class="dismiss">{{ ui.fermer }}</button>
     </dialog>
+    {% if classic and projection %}<div class="chapters">{% endif %}
     <nav class="tabs" aria-label="{{ ed.title }}">
-      {% for view in ('plan', 'diapo', 'duo', 'support') %}
+      {% set chapters = ed.slides | selectattr('chapter_start') | list %}
+      {% if classic and chapters %}
+      <div class="chapter-nav">
+      <div class="chapter-links">
+      {% for slide in chapters %}
+      <a data-chapter="{{ slide.id }}" href="#{{ ed.code }}/duo/{{ slide.id }}">{{ slide.chapter }}</a>
+      {% endfor %}
+      </div>
+      <select class="chapter-select" aria-label="{{ ui.chapitre }}">
+        {% for slide in chapters %}<option value="{{ slide.id }}">{{ slide.chapter }}</option>{% endfor %}
+      </select>
+      </div>
+      {% endif %}
+      {% for view in (('plan', 'lecture', 'diapo', 'duo', 'support') if classic else ('plan', 'diapo', 'duo', 'support')) %}
       <a data-go="{{ view }}" href="#{{ ed.code }}/{{ view }}/{{ start }}">{{ ui[view] }}</a>
       {% endfor %}
+      {% if classic %}
+      <button class="help" type="button" aria-label="{{ ui.aide }}" aria-haspopup="dialog" title="{{ ui.aide }} (?)">?</button>
+      {% endif %}
     </nav>
+    {% if classic and projection %}{{ review() }}</div>{% endif %}
     <div class="warning" role="status" hidden></div>
     <div class="blocked warning" role="alert" hidden>{{ ui.bloque }}</div>
   </header>
@@ -93,7 +186,7 @@
       {% for slide in ed.slides %}
       {% if slide.chapter_start %}<h3>{{ slide.chapter }}</h3>{% endif %}
       <div class="row" data-key="{{ slide.id }}" id="{{ ed.code }}/plan/{{ slide.id }}">
-        <span class="num">{{ "%02d" | format(loop.index) }}</span>
+        <span class="num">{{ "%02d" | format(ed.first_number + loop.index0) }}</span>
         <a class="row-title" data-zone="plan" href="#{{ ed.code }}/duo/{{ slide.id }}">{{ slide.title }}</a>
         <a href="#{{ ed.code }}/diapo/{{ slide.id }}">{{ ui.diapo }}</a>
         <a href="#{{ ed.code }}/support/{{ slide.id }}">{{ ui.support }}</a>
@@ -102,11 +195,12 @@
     </div>
     {% endif %}
     {% for slide in ed.slides %}
-    <article class="pair" data-key="{{ slide.id }}" id="{{ ed.code }}/duo/{{ slide.id }}">
-      <section class="slide" id="{{ ed.code }}/diapo/{{ slide.id }}">
-        <div class="eyebrow"><span>{{ slide.chapter or ed.title }}</span><span class="num">{{ "%02d" | format(loop.index) }}</span></div>
+    {% set number = "%02d" | format(ed.first_number + loop.index0) %}
+    <article class="pair" data-key="{{ slide.id }}" id="{{ ed.code }}/duo/{{ slide.id }}"{% if classic and slide.chapter_start %} data-start{% endif %}>
+      <section class="slide{% if slide.styles %} {{ slide.styles }}{% endif %}" id="{{ ed.code }}/diapo/{{ slide.id }}">
+        <div class="eyebrow" id="{{ ed.code }}/lecture/{{ slide.id }}"><span>{{ slide.chapter or ed.title }}</span><bdi dir="ltr"><span class="num">{{ number }}</span>{% if classic %} / {{ last }}{% endif %}</bdi></div>
         <div class="body" data-zone="diapo" id="{{ ed.code }}/presentation/{{ slide.id }}">
-          <h2>{{ slide.title }}</h2>
+          <h2>{{ slide.heading | safe }}</h2>
           {{ slide.body | safe }}
         </div>
         {% if not screen %}
@@ -118,9 +212,17 @@
       </section>
       {% if not screen %}
       <section class="handout" id="{{ ed.code }}/support/{{ slide.id }}">
-        <div class="eyebrow"><span>{{ ui.support }}</span><span class="num">{{ "%02d" | format(loop.index) }}</span></div>
+        <div class="eyebrow">
+          {% if classic %}
+          <span>{{ ui.support_atelier }}</span>
+          <a href="#{{ ed.code }}/support/{{ slide.id }}" target="_blank" rel="noopener noreferrer">{{ ui.ouvrir_support }} <bdi dir="ltr">{{ ed.code | upper }} ↗</bdi></a>
+          {% else %}<span>{{ ui.support }}</span><span class="num">{{ number }}</span>{% endif %}
+        </div>
         <div class="body" data-zone="support">
-          <h2>{{ slide.title }}</h2>
+          <h2>{{ slide.support_heading | safe }}</h2>
+          {% if classic %}
+          <div class="cue"><a href="#{{ ed.code }}/duo/{{ slide.id }}">{{ ui.diapo }} <span class="num">{{ number }}</span></a></div>
+          {% endif %}
           {{ slide.support | safe }}
         </div>
         <nav>
@@ -139,36 +241,12 @@
     {% endfor %}
   </main>
   {% if not screen %}
+  {% if not classic %}
   <footer>
-    <div class="controls">
-      <button type="button" class="arrow" data-step="-1" aria-label="{{ ui.precedente }}" title="{{ ui.precedente }}">←</button>
-      <div class="counter">
-        <input aria-label="{{ ui.numero }}" type="number" min="1" max="{{ total }}" value="1" inputmode="numeric">
-        <span>/ {{ total }}</span>
-      </div>
-      <button type="button" class="arrow" data-step="1" aria-label="{{ ui.suivante }}" title="{{ ui.suivante }}">→</button>
-      <progress value="1" max="{{ total }}" aria-label="{{ ui.diapo }}"></progress>
-      <span class="current-title" aria-live="polite"></span>
-    </div>
-    {% if projection %}
-    <div class="review" data-off="{{ ui.coupe }}" data-position="{{ ui.position }}" data-selection="{{ ui.selection }}" data-lost="{{ ui.perdu }}" data-erase="{{ ui.effacer }}">
-      <strong>{{ ui.prive }}</strong>
-      <span class="status" role="status"></span>
-      {% if editable %}
-      <button class="edit" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M4 20l5-1 12-12-4-4L5 15zM14 6l4 4"/>
-        </svg>
-        {{ ui.editer }}
-      </button>
-      {% endif %}
-      {% if sharing %}
-      <span class="sent" role="status"></span>
-      <button class="share" type="button" data-start="{{ ui.partager }}" data-stop="{{ ui.arreter }}" title="{{ ui.precision }}">{{ ui.partager }}</button>
-      {% endif %}
-    </div>
-    {% endif %}
+    {{ controls() }}
+    {% if projection %}{{ review() }}{% endif %}
   </footer>
+  {% endif %}
   {% if editable %}
   {% include "editeur.html" %}
   {% endif %}
@@ -183,20 +261,27 @@
 </section>
 {% endfor %}
 </div>
-<script id="presenter">{{ asset('slide-tools/presenter.js') | safe }}</script>
-<script id="fit">{{ asset('dimension.js') | safe }}</script>
-{% if screen or not projection %}
-<script id="audience"{% if not screen %} type="text/plain"{% endif %}>{{ asset('ecran.js') | safe }}</script>
+{% macro script(name, id="") -%}
+<script{% if id %} id="{{ id }}"{% endif %}{% if hosted %} src="{{ name }}"{% endif %}>{% if not hosted %}{{ asset(name) | safe }}{% endif %}</script>
+{%- endmacro %}
+{{ script('slide-tools/presenter.js', 'presenter') }}
+{{ script('dimension.js', 'fit') }}
+{% if screen %}
+{{ script('ecran.js', 'audience') }}
+{% elif not projection and not hosted %}
+<script id="audience" type="text/plain">{{ asset('ecran.js') | safe }}</script>
 {% endif %}
 {% if not screen %}
+{% if not hosted %}
 <script>/* {{ asset('slide-tools/LICENSES.txt') | replace('*/', '* /') | safe }} */
 {{ asset('slide-tools/pptxgen.bundle.js') | safe }}</script>
-<script>{{ asset('slide-tools/export.js') | safe }}</script>
-<script>{{ asset('lecteur.js') | safe }}</script>
-<script>{{ asset('outils.js') | safe }}</script>
-{% if projection %}<script>{{ asset('revue.js') | safe }}</script>{% endif %}
-{% if editable %}<script>{{ asset('editeur.js') | safe }}</script>{% endif %}
 {% endif %}
-{% if revision %}<script>{{ asset('suivi.js') | safe }}</script>{% endif %}
+{{ script('slide-tools/export.js') }}
+{{ script('lecteur.js') }}
+{{ script('outils.js') }}
+{% if projection %}{{ script('revue.js') }}{% endif %}
+{% if editable %}{{ script('editeur.js') }}{% endif %}
+{% endif %}
+{% if revision %}{{ script('suivi.js') }}{% endif %}
 </body>
 </html>
