@@ -1,6 +1,6 @@
 (() => {
   function edit() {
-    const {root, id, index} = lecteur.state();
+    const {root, id, slide} = lecteur.state();
     const dialog = root.querySelector(".edit-template").content.firstElementChild.cloneNode(true);
     const get = selector => dialog.querySelector(selector);
     const input = get("textarea");
@@ -58,9 +58,10 @@
           digest = result.empreinte;
           original = input.value;
         }
+        get(".slide").className = ("slide " + result.styles).trim();
         for (const body of dialog.querySelectorAll("[data-zone]")) {
           const title = document.createElement("h2");
-          title.textContent = result.titre;
+          title.innerHTML = body.dataset.zone === "support" ? result.titre_support : result.titre;
           body.innerHTML = result[body.dataset.zone];
           body.prepend(title);
         }
@@ -133,7 +134,7 @@
     };
     ui.key = id;
     get(".edit-bar code").textContent = root.lang + ".md · #" + id;
-    get(".num").textContent = index + 1;
+    get(".num").textContent = slide.querySelector(".num").textContent;
     if (/Mac/.test(navigator.platform)) get("kbd").textContent = "⌘ S";
     dialog.append(root.querySelector(".review").cloneNode(true));
     get(".edit").remove();

@@ -19,8 +19,13 @@
         const scroll = lecteur.offset();
         for (const details of pages().querySelectorAll("details[open]")) {
           const pair = details.closest(".pair");
-          const replacement = doc.getElementById(pair.id)?.querySelector("details");
-          if (replacement) replacement.open = true;
+          const nextPair = doc.getElementById(pair.id);
+          const zone = details.closest("[data-zone]")?.dataset.zone;
+          const selector = zone ? `[data-zone="${zone}"] details` : ":scope > details";
+          const index = [...pair.querySelectorAll(selector)].indexOf(details);
+          const replacement = nextPair?.querySelectorAll(selector)[index];
+          if (replacement && replacement.querySelector("summary").textContent ===
+              details.querySelector("summary").textContent) replacement.open = true;
         }
         pages().replaceWith(fresh);
         lecteur.draw(scroll);

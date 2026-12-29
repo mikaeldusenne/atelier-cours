@@ -13,6 +13,7 @@
     }
     if (linked) section.id = source.id;
     for (const link of section.querySelectorAll("a[href]")) {
+      if (link.dataset.publicHref) link.setAttribute("href", link.dataset.publicHref);
       const href = link.getAttribute("href");
       if (linked && href.startsWith("#")) link.setAttribute("href", href.replace(/\/[^/]+\//, "/diapo/"));
       else if (!/^https?:\/\//i.test(href)) link.removeAttribute("href");
@@ -73,6 +74,7 @@
     publicHead(doc);
     doc.documentElement.classList.add("enhanced");
     doc.body.append(edition(root, true));
+    doc.querySelectorAll("details").forEach(item => item.open = true);
     popup.addEventListener("afterprint", () => popup.close(), {once: true});
     await Promise.all([...doc.images].map(image => image.decode()));
     popup.focus();
@@ -101,6 +103,7 @@
       if (format === "print") await printCourse(root);
       else await SlideTools.export(format, {
         title: title(root), lang: root.lang, dir: root.dir,
+        firstNumber: Number(root.querySelector(".counter input").min),
         slides: slides.map(pair => content(pair, ".slide", true))
       });
       dialog.close();
@@ -126,6 +129,7 @@
     const live = state === "live";
     const label = live ? button.dataset.stop : state === "starting" ? button.dataset.wait : button.dataset.start;
     button.querySelector("span").textContent = label;
+    button.setAttribute("aria-label", label);
     button.title = live ? label : button.dataset.hint;
     button.setAttribute("aria-pressed", String(live));
     root.querySelector(".blocked").hidden = state !== "blocked";

@@ -1,5 +1,4 @@
-details { grid-column: 1 / -1; background: #fff3d9; color: #663d12; border: 1px solid #ebd5a5; border-radius: .75rem; padding: 1rem 1.4rem }
-summary { font-weight: 600; cursor: pointer }
+.pair > details { grid-column: 1 / -1; background: #fff3d9; color: #663d12; border: 1px solid #ebd5a5; border-radius: .75rem; padding: 1rem 1.4rem }
 .review { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; font-size: .82rem; padding-block: .6rem; border-top: 1px solid var(--line) }
 .review strong { color: #7d4e14 }
 .status { flex: 1; color: var(--mute); overflow-wrap: anywhere }
@@ -7,9 +6,9 @@ summary { font-weight: 600; cursor: pointer }
 .share { font-weight: 600; font-size: .82rem; padding: .36rem .7rem }
 .share[aria-pressed="true"] { background: #fff3d9; border-color: #9e682b }
 .sent { color: var(--accent) }
-[data-mode="presentation"] details, [data-mode="presentation"] .status { display: none }
+[data-mode="presentation"] .pair > details, [data-mode="presentation"] .status { display: none }
 [data-mode="presentation"] footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 1rem }
 [data-mode="presentation"] .controls { flex: 1 1 17rem }
 [data-mode="presentation"] .review { border: 0; padding: 0 }
 [data-mode="presentation"] .share { margin-block: .3rem }
-@media print { .review, details { display: none !important } }
+@media print { .review, .pair > details { display: none !important } }

@@ -24,6 +24,10 @@ Ouvrez l’adresse affichée et gardez-la privée. Le terminal reste ouvert pend
 
 Pour modifier l’exemple bilingue avec ses notes fictives, lancez `atelier-cours init photo` puis `atelier-cours serve photo` depuis votre dossier de travail.
 
+### Préparer un cours avec la version de développement
+
+Pour utiliser le thème clair, les corrigés dépliables et l’éditeur, installez ce dépôt avec `python -m pip install .`. Vous pouvez créer un cours en français, anglais et hébreu avec `atelier-cours init atelier -l fr -l en -l he`, ou garder une seule langue. Ajoutez `theme = "classique"` en haut de `atelier/cours.toml`, puis lancez `atelier-cours serve atelier --edit`. Le [guide](GUIDE.md#choisir-le-rendu) détaille les options, la projection et l’hébergement du lecteur.
+
 ## 2. Modifier les diapos et le support
 
 Dans chaque fichier Markdown, `### Titre {#id}` ouvre une diapo et une ligne `---` sépare le contenu projeté du support. Dans le dossier `atlas`, remplacez le modèle de `fr.md` par ce cours et enregistrez.
