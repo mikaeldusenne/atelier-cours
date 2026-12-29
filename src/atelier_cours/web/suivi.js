@@ -1,7 +1,7 @@
 (() => {
   const pages = () => document.getElementById("pages");
   const revision = () => pages().dataset.revision;
-  const busy = () => document.activeElement.matches("input") || document.querySelector("dialog[open]");
+  const busy = () => document.activeElement.matches("input") || document.querySelector("#pages dialog[open]");
 
   async function refresh() {
     try {

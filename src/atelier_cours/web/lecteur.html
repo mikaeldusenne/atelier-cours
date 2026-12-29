@@ -8,6 +8,7 @@
   <title>{{ first.title }}</title>
   <style id="theme">{{ asset('lecteur.css') | safe }}</style>
   {% if projection %}<style>{{ asset('revue.css') | safe }}</style>{% endif %}
+  {% if editable %}<style>{{ asset('editeur.css') | safe }}</style>{% endif %}
 </head>
 <body{% if screen %} class="audience"{% else %} data-course="{{ key }}"{% endif %}>
 <div id="pages"{% if revision %} data-revision="{{ revision }}"{% endif %}>
@@ -153,6 +154,14 @@
     <div class="review" data-off="{{ ui.coupe }}" data-position="{{ ui.position }}" data-selection="{{ ui.selection }}" data-lost="{{ ui.perdu }}" data-erase="{{ ui.effacer }}">
       <strong>{{ ui.prive }}</strong>
       <span class="status" role="status"></span>
+      {% if editable %}
+      <button class="edit" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 20l5-1 12-12-4-4L5 15zM14 6l4 4"/>
+        </svg>
+        {{ ui.editer }}
+      </button>
+      {% endif %}
       {% if sharing %}
       <span class="sent" role="status"></span>
       <button class="share" type="button" data-start="{{ ui.partager }}" data-stop="{{ ui.arreter }}" title="{{ ui.precision }}">{{ ui.partager }}</button>
@@ -160,6 +169,9 @@
     </div>
     {% endif %}
   </footer>
+  {% if editable %}
+  {% include "editeur.html" %}
+  {% endif %}
   {% if not projection %}
   <label class="personal" hidden>
     <strong>{{ ui.personnel }}</strong>
@@ -183,6 +195,7 @@
 <script>{{ asset('lecteur.js') | safe }}</script>
 <script>{{ asset('outils.js') | safe }}</script>
 {% if projection %}<script>{{ asset('revue.js') | safe }}</script>{% endif %}
+{% if editable %}<script>{{ asset('editeur.js') | safe }}</script>{% endif %}
 {% endif %}
 {% if revision %}<script>{{ asset('suivi.js') | safe }}</script>{% endif %}
 </body>

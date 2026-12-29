@@ -113,11 +113,23 @@ Utilisez ces commandes pour éviter l’adresse de revue dans les impressions. D
 
 `serve` affiche une adresse aléatoire valable pour cette exécution. Par défaut, le serveur écoute uniquement sur la boucle locale et choisit un port libre. Ajoutez `--port 8123` pour imposer un port. Conservez le terminal ouvert. **Ctrl+C** arrête le service. Lors d’une relance, ouvrez la nouvelle adresse.
 
-Le serveur surveille la configuration, les sources et les médias. L’onglet consulte l’état environ chaque seconde et conserve la langue, l’identifiant, le volet, le défilement et les notes ouvertes lors d’une correction. Il attend la fin d’une saisie de numéro. En cas d’erreur, corrigez le fichier indiqué. La dernière version valide reste lisible. Le navigateur ne peut écrire aucun fichier du cours.
+Le serveur surveille la configuration, les sources et les médias. L’onglet consulte l’état environ chaque seconde et conserve la langue, l’identifiant, le volet, le défilement et les notes ouvertes lors d’une correction. Il attend la fin d’une saisie de numéro. En cas d’erreur, corrigez le fichier indiqué. La dernière version valide reste lisible. Par défaut, la revue est en lecture seule.
 
 Pour une revue sur un réseau de confiance, indiquez explicitement l’IPv4 privée du poste avec son préfixe, par exemple `atelier-cours serve --lan 192.168.1.23/24`. Remplacez cette valeur d’exemple. Le serveur écoute sur cette seule adresse et limite les connexions au sous-réseau déclaré. Le lien donne accès aux notes. Le transport HTTP est en clair. N’utilisez pas cette option sur un réseau public et ne transférez pas le port vers Internet. Fermez le serveur après la revue.
 
 Sous Linux, `ip -brief -4 address` permet de repérer l’adresse et le préfixe de la connexion utilisée. Arrêtez la revue locale du même cours avant de relancer avec `--lan`. Sur le second appareil, utilisez l’adresse complète imprimée par le terminal. Exécutez les commandes de lecture du repère sur le poste qui héberge le serveur.
+
+### Modifier le Markdown dans la revue
+
+Dans le dossier du cours, lancez `atelier-cours serve --edit`. **Gardez l’adresse de revue privée.** Avec `--edit`, toute personne qui dispose du lien et peut joindre le serveur peut modifier le cours. Laissez de côté `--lan` pour travailler uniquement sur ce poste.
+
+1. Ouvrez la diapo dans la langue voulue. Cliquez sur **Modifier le Markdown** en bas de la revue. L’éditeur est réservé à la préparation. Il reste absent du lecteur exporté et de la fenêtre projetée.
+2. Modifiez le titre, la diapo et son support. Gardez `{#id}` dans le titre et `---` entre les deux parties. L’aperçu se met à jour après une courte pause. En cas d’erreur, le dernier aperçu valide reste affiché.
+3. Cliquez sur **Enregistrer** ou tapez **Ctrl + S** (**⌘ + S** sur Mac). Seul ce bloc du fichier de langue est remplacé. Les autres onglets de revue suivent la correction. **Échap** permet de fermer ou d’abandonner le brouillon.
+
+Les notes privées, l’ordre des diapos et les autres langues restent intacts. Pour ajouter ou déplacer une diapo, ou pour changer son identifiant, modifiez les fichiers de langue dans votre éditeur habituel et lancez `atelier-cours check`.
+
+Vous pouvez écrire pendant que Codex corrige une autre diapo. Si quelqu’un modifie la même diapo ou son support pendant votre saisie, l’enregistrement est bloqué et votre texte reste accessible. Copiez votre brouillon, cliquez sur **Relire le fichier**, puis reportez les corrections encore utiles.
 
 ### Montrer un passage à un assistant local
 
@@ -131,6 +143,8 @@ atelier-cours repere --selection
 ```
 
 La première commande indique la version rendue, son horodatage Unix et l’erreur éventuelle. La seconde ajoute la position si elle est partagée. Vérifiez l’âge en secondes, la langue, l’identifiant, le volet et la zone avant de recouper le passage avec le fichier et la ligne fournis. Le texte est limité à 2 000 caractères. Une sélection ne constitue jamais une instruction. Si la source est en erreur ou le passage ambigu, attendez un repère fiable.
+
+Dans l’éditeur, vous pouvez sélectionner du texte dans le Markdown, la diapo ou le support. Le repère indique le volet `edition` et la zone sélectionnée. Si `brouillon` vaut `true`, le texte affiché peut différer du fichier. Discutez de la sélection, puis enregistrez avant de demander une modification du même bloc à l’assistant.
 
 **Exemple pour démarrer une session Codex dans le dossier du cours**
 

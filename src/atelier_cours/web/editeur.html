@@ -1,0 +1,34 @@
+<template class="edit-template">
+  <dialog class="editor" lang="{{ ed.code }}" dir="{{ ed.direction }}" aria-label="{{ ui.editer }}"
+          data-conflict="{{ ui.conflit }}" data-off="{{ ui.echec_edition }}" data-discard="{{ ui.abandon }}"
+          data-draft="{{ ui.brouillon }}" data-saved="{{ ui.enregistre }}">
+    <div class="edit-bar">
+      <h2>{{ ui.editer }}</h2>
+      <code dir="ltr"></code>
+      <button type="button" class="exit">{{ ui.fermer }} <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="edit-grid">
+      <div class="preview" tabindex="0">
+        <section class="slide">
+          <div class="eyebrow">{{ ui.diapo }} <span class="num"></span></div>
+          <div class="body" data-zone="diapo"></div>
+        </section>
+        <section class="handout">
+          <div class="eyebrow">{{ ui.support }}</div>
+          <div class="body" data-zone="support"></div>
+        </section>
+      </div>
+      <div class="edit-source">
+        <label for="markdown">{{ ui.indice }}</label>
+        <textarea id="markdown" aria-label="Markdown" autocomplete="off" autocapitalize="off" readonly></textarea>
+        <div class="edit-actions">
+          <span role="status"></span>
+          <button type="button" class="reload" hidden>{{ ui.recharger }}</button>
+          <button type="button" class="save" aria-keyshortcuts="Control+S Meta+S" disabled>
+            {{ ui.enregistrer }} <kbd dir="ltr">Ctrl S</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</template>

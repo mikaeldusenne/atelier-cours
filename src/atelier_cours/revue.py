@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .cours import load, page
+from .edition import edit
 
 TTL = 15 * 60
 LOCAL = hasattr(socketserver, "UnixStreamServer") and hasattr(os, "getuid")
@@ -27,6 +28,7 @@ ZONES = {
     "support": ("support", "notes"),
     "duo": ("diapo", "support", "notes"),
     "plan": ("plan",),
+    "edition": ("diapo", "support", "markdown"),
 }
 
 
@@ -89,12 +91,15 @@ def reference(editions, data):
         file = f"notes/{file}"
         line = edition.notes[slide.id]["line"]
     return {"langue": edition.code, "diapo": index + 1, "id": slide.id, "volet": pane,
-            "source": file, "ligne": line, "selection": selection}
+            "source": file, "ligne": line, "selection": selection,
+            **({"brouillon": data.get("brouillon") is True} if pane == "edition" else {})}
 
 
 class Review:
-    def __init__(self, root):
+    def __init__(self, root, *, editable=False):
         self.root = root
+        self.editable = editable
+        self.write_lock = threading.Lock()
         self.lock = threading.Lock()
         self.stamp = None
         self.projection = "/" + secrets.token_urlsafe(24) + "/"
@@ -121,7 +126,7 @@ class Review:
             editions = load(self.root, private=True)
             public = tuple(map(slides_only, editions))
             projected = render(self.projected, public, screen=True)
-            private = render(self.last, editions, projection=self.projection, sharing=LOCAL)
+            private = render(self.last, editions, projection=self.projection, sharing=LOCAL, editable=self.editable)
         except (OSError, ValueError) as error:
             with self.lock:
                 self.error = str(error)
@@ -146,6 +151,19 @@ class Review:
                 result["repere"] = ({**self.ref, "age_secondes": int(time.monotonic() - self.received)}
                                     if self.ref else None)
             return result
+
+    def edit(self, data):
+        with self.write_lock:
+            try:
+                edition = next(ed for ed in self.last.editions if ed.code == data["langue"])
+                key = next(s.id for s in edition.slides if s.id == data["id"])
+                return edit(self.root, edition, key, data)
+            except StopIteration:
+                return 409, {}
+            except ValueError as error:
+                return 422, {"erreur": str(error)}
+            except OSError:
+                return 503, {}
 
     def update(self, data):
         with self.lock:
@@ -265,17 +283,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404)
 
     def do_POST(self):
-        if not LOCAL or not self.route("repere"):
+        review = self.server.review
+        editing = review.editable and self.route("edition")
+        if not editing and not (LOCAL and self.route("repere")):
             return self.send(404)
         if (self.headers.get("Origin") != f"http://{self.server.host}"
                 or self.headers.get_content_type() != "application/json"):
             return self.send(403)
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 16384:
-                return self.send(413)
+            if not 0 < size <= (256 * 1024 if editing else 16384):
+                return self.send(413, {"erreur": "La requête dépasse 256 Kio."} if editing else {})
             data = json.loads(self.rfile.read(size))
-            self.send(*self.server.review.update(data))
+            if not isinstance(data, dict):
+                return self.send(400)
+            self.send(*(review.edit(data) if editing else review.update(data)))
         except (ValueError, KeyError, TypeError, StopIteration, RecursionError, AttributeError):
             self.send(400)
 
@@ -306,13 +328,15 @@ class Server(ThreadingHTTPServer):
         self.review.scan()
 
 
-def serve(root, lan, port):
+def serve(root, lan, port, *, editable=False):
     if not 0 <= port <= 65535:
         raise ValueError("Port attendu de 0 à 65535")
     address = interface(lan)
-    review = Review(root)
+    review = Review(root, editable=editable)
     with local_reader(review), Server(review, address, port) as server:
         if lan:
             print("LAN · HTTP sans chiffrement, réseau de confiance uniquement.")
+        if editable:
+            print("Édition activée · toute personne disposant du lien de revue peut modifier le Markdown.")
         print(f"Revue privée avec notes · Ctrl+C pour arrêter\nhttp://{server.host}{server.prefix}", flush=True)
         server.serve_forever(poll_interval=0.5)
