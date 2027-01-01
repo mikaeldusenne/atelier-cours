@@ -20,7 +20,7 @@ from markdown_it.token import Token
 
 WEB = Path(__file__).with_name("web")
 ID = r"[a-z0-9][a-z0-9_-]*"
-HEADING = re.compile(r"(.+?)\s+\{#(" + ID + r")((?:\s+\.(?:compact|recap|lead|closing|references))*)\}")
+HEADING = re.compile(r"(.+?)\s+\{#(" + ID + r")((?:\s+\.(?:compact|recap|lead|closing|references|divider))*)\}")
 VIEWS = ("diapo", "support", "plan", "duo")
 IMAGES = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".gif": "gif", ".webp": "webp"}
 HEADERS = {
@@ -190,8 +190,12 @@ def sections(parser, text, name, tags):
         yield heading.tag, title.content, line, tokens[start + 3:end]
 
 
-def split_slide(tokens, where):
+def split_slide(tokens, where, *, divider):
     breaks = [i for i, t in enumerate(tokens) if t.type == "hr" and t.level == 0]
+    if divider:
+        if breaks != [0] or len(tokens) == 1:
+            raise ValueError(f"{where} · pour un intertitre, placer --- juste après le titre, puis écrire le support")
+        return [], tokens[1:]
     if len(breaks) != 1 or breaks[0] in (0, len(tokens) - 1):
         raise ValueError(f"{where} · séparer diapo et support par une ligne --- "
                          "entourée de lignes vides, avec du texte de chaque côté")
@@ -253,8 +257,9 @@ def markdown(root, code, private, text=None, *, outline=()):
         heading, key, styles = match.groups()
         if key in entries:
             raise ValueError(f"{where} · identifiant répété « {key} »")
-        body, support = split_slide(tokens, where)
-        entries[key] = (chapter, pending, heading, line, body, support, " ".join(styles.replace(".", "").split()))
+        classes = styles.replace(".", "").split()
+        body, support = split_slide(tokens, where, divider="divider" in classes)
+        entries[key] = (chapter, pending, heading, line, body, support, " ".join(classes))
         pending = False
     if not entries or pending:
         raise ValueError(f"{name}:{line} · diapo manquante")
