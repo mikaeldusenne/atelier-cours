@@ -22,6 +22,7 @@
     h1, h2, h3, h4, h5, h6 { font-size: 1.17em; line-height: 1.16; color: #113d55; margin: .4em 0 }
     h1, h2 { font-size: 1.55em; margin: 0 0 .53em; text-wrap: balance }
     .recap h2 { text-align: center }
+    .divider h2 { font-size: 2.8em; text-align: center }
     .closing { text-align: center }
     .flow p { direction: ltr; text-align: center }
     .recap h2 em:first-child { display: block; color: #086d64; font-size: .58em; margin-bottom: .28em; font-style: normal }
@@ -93,7 +94,8 @@
         link.href = new URL(href, deck.publicURL).href;
       } else if (!/^(https?:|mailto:)/i.test(href)) link.removeAttribute("href");
     }
-    page.append(header, article);
+    if (!slide.classList.contains("divider")) page.append(header);
+    page.append(article);
     return page;
   }
 

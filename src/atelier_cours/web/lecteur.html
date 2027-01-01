@@ -14,6 +14,10 @@
     {% else %}
     {{ asset('lecteur.css') | safe }}
     {% endif %}
+    .slide.divider .eyebrow, .enhanced .slide.divider nav { display: none }
+    [data-mode=duo] .pair .slide.divider { min-height: min(13rem, 30dvh); padding-block: 1rem }
+    .slide.divider .body { container-type: inline-size; margin-block: auto; text-align: center }
+    .slide.divider .body h2 { font-size: min(3.2em, 10cqi); line-height: 1.12; margin: 0; text-wrap: balance }
   </style>
   {% if projection %}<style>{{ asset('revue.css') | safe }}</style>{% endif %}
   {% if classic and projection %}<style>{{ asset('preparation.css') | safe }}</style>{% endif %}

@@ -119,6 +119,16 @@ Pour un trajet, écrivez les étapes en gras et les liaisons en italique. Sur un
 
 Le titre d’une diapo peut aussi recevoir `.lead` pour une ouverture, `.closing` pour une conclusion centrée ou `.references` pour une bibliographie sur deux colonnes lorsque la largeur le permet.
 
+Pour ouvrir un chapitre avec un grand titre centré, ajoutez `.divider` et laissez la diapo vide entre le titre et `---`. Écrivez le support sous le séparateur. Seul le titre apparaît à la projection et dans les exports de diapos PDF et PowerPoint.
+
+```markdown
+### La lumière {#lumiere .divider}
+
+---
+
+Comment photographier le même sujet à midi et au coucher du soleil ?
+```
+
 ### Conserver les liens d’un ancien cours
 
 Pour un extrait, `premiere_diapo` fixe le premier numéro affiché. La table facultative `[renvois]` associe des fragments historiques à des identifiants stables. Dans `cours.toml`, placez ces réglages avant les sections `[langues.…]`.
